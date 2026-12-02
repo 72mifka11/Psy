@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кабинет психолога</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F2F4F5; --surface:#FFFFFF; --fg:#152229; --muted:#566872; --line:#D9E0E3;
+  --accent:#1D6A86; --accent-fg:#FFFFFF; --accent-soft:#E1EFF4;
+  --ok:#2B7A57; --ok-soft:#E1F1E9; --warn:#8F5C0E; --warn-soft:#FBEFD6; --crit:#B3341F; --crit-soft:#FBE3DE;
+  --font-head:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101A1F; --surface:#17252C; --fg:#E6EEF1; --muted:#9BAEB7; --line:#2A3B44;
+    --accent:#5DB3D1; --accent-fg:#0B1A20; --accent-soft:#1B3540;
+    --ok:#6FCB9F; --ok-soft:#183A2C; --warn:#E6B65C; --warn-soft:#3B2F14; --crit:#F08A78; --crit-soft:#41211C;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body);
+  padding-top:env(safe-area-inset-top,0px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 56px}
+.narrow{max-width:640px}
+.muted{color:var(--muted)}
+.fine{color:var(--muted);font-size:.85rem}
+
+.top{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--accent);position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:8px;border:2.5px solid var(--accent-fg);border-radius:50%;border-bottom-color:transparent;transform:rotate(-30deg)}
+.b1{font-family:var(--font-head);font-weight:800;font-size:1.05rem;line-height:1.1}
+.b2{font-size:.8rem;color:var(--muted)}
+.who{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+
+.btn{border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);padding:10px 18px;font-weight:600;cursor:pointer;min-height:42px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);filter:none}
+.btn.small{padding:6px 12px;min-height:34px;font-size:.88rem}
+.btn.danger{background:var(--crit);color:#fff}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;padding:4px 0;font-weight:600}
+.link:hover{text-decoration:underline}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.pill.none{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.alert{border-radius:10px;padding:12px 14px;font-size:.92rem;background:var(--accent-soft)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.crit{background:var(--crit-soft);color:var(--crit)}
+
+.login{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start;padding-block:48px}
+.login .intro{display:grid;gap:16px;min-width:0}
+.login .intro p{max-width:46ch;color:var(--muted)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:.85rem;font-weight:600}
+.inp{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:42px;width:100%}
+textarea.inp{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.4}
+.err{color:var(--crit);font-size:.88rem;margin-bottom:10px}
+.hint{margin-top:16px;font-size:.84rem;color:var(--muted)}
+
+.acards{display:grid;gap:12px;margin-top:22px}
+.acard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.acard > div{min-width:0}
+.acard p{color:var(--muted);font-size:.9rem;margin-top:2px}
+.prog-t{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.stem{margin-top:28px;color:var(--muted);font-size:.95rem}
+.q{margin-top:8px;font-size:1.4rem;font-weight:700}
+.opts{display:grid;gap:10px;margin-top:24px}
+.opt{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-height:52px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.thanks{margin-top:24px;display:grid;gap:16px}
+
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.sect{display:grid;gap:18px;margin-top:22px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px}
+.stats div{display:flex;align-items:baseline;gap:8px}
+.stats b{font-family:var(--font-head);font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:.9rem}
+.stats .a b{color:var(--warn)} .stats .c b{color:var(--crit)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.filters select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;min-height:40px;max-width:100%}
+.filters label.c{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.filters .sp{flex:1}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--bg)}
+tr.row.open td{background:var(--accent-soft)}
+td.detail{padding:0;background:var(--bg)}
+.dbox{padding:18px;display:grid;gap:14px}
+.dhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.big{font-family:var(--font-head);font-weight:800;font-size:1.8rem}
+.big small{font-size:.9rem;color:var(--muted);font-weight:600}
+.ans{margin:0;padding-left:22px;display:grid;gap:8px}
+.ans li{padding-left:4px}
+.ans li span{display:block}
+.ans li b{display:block;font-weight:600;color:var(--accent)}
+.ans li.hot b{color:var(--crit)}
+.empty{padding:36px 20px;text-align:center;color:var(--muted)}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tcard{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;display:grid;gap:8px;align-content:start}
+.tcard:hover{border-color:var(--accent)}
+.tcard.on{border-color:var(--accent);background:var(--accent-soft)}
+.tcard .t{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tcard p{font-size:.9rem;color:var(--muted)}
+.cls{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.cls:first-child{border-top:0;padding-top:0}
+.cls-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chks{display:flex;flex-wrap:wrap;gap:8px 20px}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.row2{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.row2 .field{margin:0;flex:1 1 180px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;font-weight:600}
+.app-t{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;max-width:1280px;margin:0 auto;padding-block:20px 56px}
+.app-t .sect{margin-top:0}
+.side{display:grid;gap:4px;align-content:start;position:sticky;top:16px}
+.side button{text-align:left;border:0;background:none;padding:11px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.side button:hover{background:var(--surface)}
+.side button.on{background:var(--accent-soft);color:var(--accent)}
+.hint2{font-size:.82rem;color:var(--muted);margin-top:4px}
+@media (max-width:860px){.app-t{grid-template-columns:1fr;gap:8px}.side{position:static;display:flex;overflow-x:auto}.side button{white-space:nowrap}}
+.mytests{display:grid;gap:8px}
+.mytests div{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
+  padding:12px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+.toast div{background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;max-width:480px}
+
+@media (max-width:760px){
+  .login{grid-template-columns:1fr;gap:24px;padding-block:24px}
+  h1{font-size:1.5rem}
+  .q{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- Библиотека тестов ---------- */
+var STEM='За последние 2 недели как часто тебя беспокоили следующие проблемы?';
+var FREQ=[{v:0,t:'Совсем нет'},{v:1,t:'Несколько дней'},{v:2,t:'Больше половины дней'},{v:3,t:'Почти каждый день'}];
+var TESTS=[
+ {id:'phq9',title:'PHQ-9',topic:'Настроение',minutes:3,
+  desc:'Скрининг депрессивных симптомов за последние 2 недели.',
+  source:'Общедоступный скрининговый опросник. Перевод и применимость для подростков должен подтвердить психолог.',
+  intro:STEM,options:FREQ,
+  items:[
+   {t:'Мало интереса или удовольствия от того, что обычно нравится делать'},
+   {t:'Плохое настроение, подавленность или чувство безысходности'},
+   {t:'Трудно заснуть, сон прерывается или, наоборот, спишь слишком много'},
+   {t:'Чувство усталости, нет сил'},
+   {t:'Плохой аппетит или переедание'},
+   {t:'Мысли о том, что ты неудачник(ца) или подвёл(а) себя или близких'},
+   {t:'Трудно сосредоточиться, например на уроке или за домашним заданием'},
+   {t:'Ты двигаешься или говоришь так медленно, что другие замечают. Или наоборот, так суетишься, что двигаешься гораздо больше обычного'},
+   {t:'Мысли о том, что лучше бы тебя не было, или о том, чтобы причинить себе вред'}],
+  levels:[{max:4,name:'Минимальные',tone:'ok'},{max:9,name:'Лёгкие',tone:'ok'},{max:14,name:'Умеренные',tone:'warn'},{max:19,name:'Умеренно выраженные',tone:'crit'},{max:27,name:'Выраженные',tone:'crit'}],
+  attnMin:10,attnNote:'Сумма 10 и выше. Рекомендуется беседа с психологом.'},
+ {id:'gad7',title:'GAD-7',topic:'Тревога',minutes:2,
+  desc:'Скрининг тревожных симптомов за последние 2 недели.',
+  source:'Общедоступный скрининговый опросник. Перевод и применимость для подростков должен подтвердить психолог.',
+  intro:STEM,options:FREQ,
+  items:[
+   {t:'Чувство нервозности, тревоги или напряжения'},
+   {t:'Не получается перестать беспокоиться или держать беспокойство под контролем'},
+   {t:'Слишком сильное беспокойство по разным поводам'},
+   {t:'Трудно расслабиться'},
+   {t:'Такое беспокойство, что трудно усидеть на месте'},
+   {t:'Лёгко раздражаешься или злишься'},
+   {t:'Страх, что может случиться что-то ужасное'}],
+  levels:[{max:4,name:'Минимальная',tone:'ok'},{max:9,name:'Лёгкая',tone:'ok'},{max:14,name:'Умеренная',tone:'warn'},{max:21,name:'Выраженная',tone:'crit'}],
+  attnMin:10,attnNote:'Сумма 10 и выше. Рекомендуется беседа с психологом.'},
+ {id:'motiv',title:'Учебная мотивация',topic:'Пример',minutes:2,demo:true,
+  desc:'Короткий вопросник про отношение к учёбе. Нужен, чтобы показать, как работают обратные пункты и шкала от 1 до 5.',
+  source:'Пример для демонстрации, не стандартизирован. Замените методикой, на которую у школы есть права.',
+  intro:'Оцени, насколько каждое утверждение про тебя.',
+  options:[{v:1,t:'Совсем не про меня'},{v:2,t:'Скорее не про меня'},{v:3,t:'Когда как'},{v:4,t:'Скорее про меня'},{v:5,t:'Точно про меня'}],
+  items:[
+   {t:'Мне интересно узнавать новое на уроках'},
+   {t:'Я учусь, потому что хочу знать, а не только ради оценок'},
+   {t:'Я с удовольствием берусь за сложные задания'},
+   {t:'Мне трудно заставить себя сесть за домашнее задание',rev:true},
+   {t:'Я уверен(а), что смогу хорошо учиться, если постараюсь'},
+   {t:'Школа кажется мне скучной',rev:true},
+   {t:'Я понимаю, зачем мне нужно учиться'},
+   {t:'Если что-то не получается, я пробую ещё раз'}],
+  levels:[{max:19,name:'Низкая',tone:'warn'},{max:29,name:'Средняя',tone:'none'},{max:40,name:'Высокая',tone:'ok'}],
+  attnMax:19,attnNote:'Низкая учебная мотивация. Стоит обсудить с учеником.'}
+];
+
+/* Пример формата для добавления своего теста */
+var SAMPLE_TEST={
+  id:'mytest1',title:'Название теста',topic:'Тема',minutes:3,
+  desc:'Короткое описание для психолога',
+  source:'Источник и права на методику',
+  intro:'Инструкция для ученика',
+  options:[{v:0,t:'Нет'},{v:1,t:'Иногда'},{v:2,t:'Часто'}],
+  items:[{t:'Первый вопрос'},{t:'Второй вопрос'},{t:'Обратный вопрос',rev:true}],
+  levels:[{max:2,name:'Низкий',tone:'ok'},{max:4,name:'Средний',tone:'warn'},{max:6,name:'Высокий',tone:'crit'}],
+  attnMin:5,attnNote:'Результат требует беседы'
+};
+
+function allTests(){return TESTS.concat((db&&db.customTests)||[]);}
+function tById(id){return allTests().filter(function(t){return t.id===id;})[0];}
+
+/* ---------- Подсчёт ---------- */
+function lo(t){return t.options[0].v;}
+function hi(t){return t.options[t.options.length-1].v;}
+function maxOf(t){return t.items.length*hi(t);}
+function total(t,a){var s=0;t.items.forEach(function(it,i){var v=a[i];s+=it.rev?(lo(t)+hi(t)-v):v;});return s;}
+function levelOf(t,sum){for(var i=0;i<t.levels.length;i++){if(sum<=t.levels[i].max)return t.levels[i];}return t.levels[t.levels.length-1];}
+function attnOf(t,s){return (typeof t.attnMin==='number'&&s>=t.attnMin)||(typeof t.attnMax==='number'&&s<=t.attnMax);}
+function flagOf(t,a,sum){
+  if(t.id==='phq9'&&a[8]>0)return {k:'urgent',note:'Отмечен ответ на пункт 9 (мысли о вреде себе). Нужна личная беседа как можно скорее.'};
+  if(attnOf(t,sum))return {k:'attn',note:t.attnNote||'Результат требует внимания психолога.'};
+  return null;
+}
+function calc(r){var t=tById(r.testId),sum=total(t,r.a);return {t:t,sum:sum,max:maxOf(t),lvl:levelOf(t,sum),flag:flagOf(t,r.a,sum)};}
+
+/* ---------- Сервер (Supabase) ---------- */
+var CFG={url:'https://mgxzbzqvnaofpznolgbn.supabase.co',key:'sb_publishable_X2WdG4OFXdDRvvI_rL6d_w_HMZ3WLjA'};
+var ERR={no_code:'Неверный код. Проверь символы или спроси психолога.',bad_password:'Неверный пароль.',
+  code_taken:'Такой код уже используется. Выберите другой.',bad_code:'Код: 6–12 символов, латинские буквы и цифры.',
+  no_name:'Укажите фамилию, имя и класс.',already_done:'Этот тест уже пройден.',no_assignment:'Тест не найден.',
+  bad_answers:'Ответы не приняты.',bad_test:'Не удалось сохранить тест.',network:'Нет связи с сервером. Проверь интернет.'};
+function errMsg(e){return ERR[e.message]||('Ошибка: '+e.message);}
+function rpc(fn,args){
+  var h={'apikey':CFG.key,'Content-Type':'application/json'};
+  if(CFG.key.indexOf('eyJ')===0)h.Authorization='Bearer '+CFG.key;
+  return fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)}).then(function(r){
+    return r.json().catch(function(){return null;}).then(function(j){
+      if(!r.ok)throw new Error((j&&j.message)||'network');
+      return j;
+    });
+  },function(){throw new Error('network');});
+}
+var db={students:[],assignments:[],results:[],customTests:[]};
+var secret=null,lastSig='',polling=false,pending=false;
+function applyTeacher(d){db={students:d.students||[],assignments:d.assignments||[],results:d.results||[],customTests:d.customTests||[]};}
+function applyStudent(d){db={students:[d.student],assignments:(d.assignments||[]).map(function(a){return {id:a.id,studentId:d.student.id,testId:a.testId,date:a.date,done:a.done};}),results:[],customTests:d.customTests||[]};}
+function pull(){
+  if(!secret)return Promise.resolve(false);
+  var pr=secret.role==='teacher'?rpc('t_state',{p:secret.p}).then(applyTeacher):rpc('s_login',{p_code:secret.code}).then(applyStudent);
+  return pr.then(function(){var sig=JSON.stringify(db);var ch=sig!==lastSig;lastSig=sig;return ch;});
+}
+function srv(promise,okMsg){
+  promise.then(function(){return pull();}).then(function(){if(okMsg)toast(okMsg);render();},function(e){toast(errMsg(e));render();});
+}
+function newCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='',b=new Uint32Array(6);crypto.getRandomValues(b);for(var i=0;i<6;i++)c+=A.charAt(b[i]%A.length);return c;}
+function snap(){var o={};app.querySelectorAll('input[id],textarea[id],select[id]').forEach(function(el){o[el.id]=el.type==='checkbox'?el.checked:el.value;});return o;}
+function unsnap(o){for(var id in o){var el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=o[id];else el.value=o[id];}}
+function typing(){var a=document.activeElement;return !!(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox')));}
+function softRender(){var o=snap();render();unsnap(o);}
+function tickPoll(){
+  if(!secret||polling||document.hidden)return;
+  if(secret.role==='student'&&(taking||done))return;
+  polling=true;
+  pull().then(function(ch){polling=false;if(!ch)return;if(typing()){pending=true;return;}softRender();},function(){polling=false;});
+}
+setInterval(tickPoll,4000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tickPoll();});
+
+/* ---------- Состояние интерфейса ---------- */
+var session=null,loginErr='',tab='results',openRes=null;
+var F={cls:'',test:'',attn:false};
+var asg={testId:'phq9',sel:[]};
+var taking=null,done=null,confirmDel=null,confirmReset=false,confirmDelTest=null;
+var app=document.getElementById('app');
+
+/* ---------- Утилиты ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmt(iso){try{return new Date(iso).toLocaleDateString('ru-RU');}catch(e){return '';}}
+function stu(id){return db.students.filter(function(s){return s.id===id;})[0];}
+function firstName(n){return n.split(' ')[1]||n;}
+function toast(msg){var el=document.getElementById('toast');el.innerHTML='<div></div>';el.firstChild.textContent=msg;clearTimeout(toast.t);toast.t=setTimeout(function(){el.innerHTML='';},3200);}
+function pill(tone,text){return '<span class="pill '+tone+'">'+esc(text)+'</span>';}
+function classList(){var c=[];db.students.forEach(function(s){if(c.indexOf(s.cls)<0)c.push(s.cls);});return c.sort();}
+
+/* ---------- Экраны ---------- */
+function header(right){
+  return '<header class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="b1">Кабинет психолога</div><div class="b2">Школьные тесты</div></div></div><div class="who">'+right+'</div></header>';
+}
+
+function viewLogin(){
+  return '<main class="wrap login"><div class="intro"><div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="b1">Кабинет психолога</div><div class="b2">Школьные тесты</div></div></div>'
+   +'<h1>Тесты для учеников, результаты для психолога</h1>'
+   +'<p>Психолог заводит ученика, выдаёт ему код и выбирает тест. Ученик вводит код и сразу попадает на свой тест. Результаты видит только психолог.</p>'
+   +'<p class="fine">Данные хранятся на сервере школы. Доступ только по коду или паролю.</p></div>'
+   +'<div class="card"><form data-form="login"><div class="field"><label for="lg">Код или пароль</label><input class="inp" id="lg" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи свой код"></div>'
+   +(loginErr?'<div class="err">'+esc(loginErr)+'</div>':'')+'<button class="btn" type="submit">Войти</button></form>'
+   +'<p class="hint">Ученик вводит код, который дал психолог. Психолог вводит пароль.</p></div></main>';
+}
+
+function viewStudentHome(){
+  var s=stu(session.id);
+  var list=db.assignments.filter(function(a){return a.studentId===s.id&&tById(a.testId);}).sort(function(a,b){return (a.done-b.done)||b.date.localeCompare(a.date);});
+  var cards=list.map(function(a){
+    var t=tById(a.testId);
+    return '<div class="card acard"><div><h3>'+esc(t.title)+(t.topic?' · '+esc(t.topic):'')+'</h3><p>'+t.items.length+' вопросов, около '+t.minutes+' мин</p></div>'
+      +(a.done?pill('ok','Пройден'):'<button class="btn" data-act="start" data-id="'+a.id+'">Пройти</button>')+'</div>';
+  }).join('');
+  if(!cards)cards='<div class="card empty">Пока нет назначенных тестов. Когда психолог назначит тест, он появится здесь.</div>';
+  return '<main class="wrap narrow"><h1>Привет, '+esc(firstName(s.name))+'</h1>'
+   +'<p class="muted" style="margin-top:8px">Здесь тесты, которые тебе назначили. Правильных и неправильных ответов нет, отвечай как есть. Ответы увидит школьный психолог.</p>'
+   +'<div class="acards">'+cards+'</div></main>';
+}
+
+function viewTaking(){
+  var a=db.assignments.filter(function(x){return x.id===taking.aid;})[0];
+  var t=tById(a.testId),n=t.items.length,i=taking.idx,cur=taking.a[i];
+  var opts=t.options.map(function(o){return '<button class="opt'+(cur===o.v?' on':'')+'" data-act="answer" data-v="'+o.v+'">'+esc(o.t)+'</button>';}).join('');
+  return '<main class="wrap narrow"><div class="prog-t">'+esc(t.title)+' · вопрос '+(i+1)+' из '+n+'</div><div class="bar"><span style="width:'+Math.round(i/n*100)+'%"></span></div>'
+   +'<p class="stem">'+esc(t.intro)+'</p><h2 class="q">'+esc(t.items[i].t)+'</h2><div class="opts">'+opts+'</div>'
+   +'<div class="nav">'+(i>0?'<button class="btn ghost" data-act="prev">Назад</button>':'<span></span>')
+   +(i===n-1?'<button class="btn" data-act="finish"'+(cur===undefined?' disabled':'')+'>Завершить</button>':'')+'</div></main>';
+}
+
+function viewDone(){
+  var extra=done.urgent?'<div class="alert">Если тебе сейчас тяжело, поговори с психологом школы или со взрослым, которому доверяешь. Ты не обязан(а) справляться с этим один(а).</div>':'';
+  return '<main class="wrap narrow"><h1>Спасибо!</h1><div class="thanks"><p>Ответы сохранены. Их увидит школьный психолог.</p>'+extra+'<div><button class="btn" data-act="home">К списку тестов</button></div></div></main>';
+}
+
+function viewTeacher(){
+  var tabs=[['results','Результаты'],['assign','Назначить тест'],['students','Ученики']];
+  var nav='<nav class="side">'+tabs.map(function(x){return '<button class="'+(tab===x[0]?'on':'')+'" data-act="tab" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</nav>';
+  var body=tab==='results'?viewResults():tab==='assign'?viewAssign():viewStudents();
+  return '<div class="app-t">'+nav+'<main style="min-width:0">'+body+'</main></div>';
+}
+
+function rank(x){return x.flag?(x.flag.k==='urgent'?0:1):2;}
+function viewResults(){
+  var all=[];
+  db.results.forEach(function(r){var s=stu(r.studentId);if(s&&tById(r.testId)){var c=calc(r);c.r=r;c.s=s;all.push(c);}});
+  var urgent=all.filter(function(x){return x.flag&&x.flag.k==='urgent';}).length;
+  var attn=all.filter(function(x){return x.flag&&x.flag.k==='attn';}).length;
+  var classes=classList();
+  var rows=all.filter(function(x){return (!F.cls||x.s.cls===F.cls)&&(!F.test||x.r.testId===F.test)&&(!F.attn||x.flag);});
+  rows.sort(function(a,b){return rank(a)-rank(b)||b.r.date.localeCompare(a.r.date);});
+  var clsOpts='<option value="">Все классы</option>'+classes.map(function(c){return '<option value="'+esc(c)+'"'+(F.cls===c?' selected':'')+'>'+esc(c)+'</option>';}).join('');
+  var tOpts='<option value="">Все тесты</option>'+allTests().map(function(t){return '<option value="'+esc(t.id)+'"'+(F.test===t.id?' selected':'')+'>'+esc(t.title)+'</option>';}).join('');
+  var trs=rows.map(function(x){
+    var open=openRes===x.r.id;
+    var flag=x.flag?(x.flag.k==='urgent'?pill('crit','Срочно'):pill('warn','Внимание')):'<span class="muted">—</span>';
+    var tr='<tr class="row'+(open?' open':'')+'" data-act="toggle-res" data-id="'+x.r.id+'"><td><strong>'+esc(x.s.name)+'</strong></td><td>'+esc(x.s.cls)+'</td><td>'+esc(x.t.title)+'</td><td>'+fmt(x.r.date)+'</td><td>'+x.sum+' из '+x.max+'</td><td>'+pill(x.lvl.tone,x.lvl.name)+'</td><td>'+flag+'</td></tr>';
+    if(open)tr+='<tr><td class="detail" colspan="7">'+detail(x)+'</td></tr>';
+    return tr;
+  }).join('');
+  var table=rows.length
+    ? '<div class="tw"><table><thead><tr><th>Ученик</th><th>Класс</th><th>Тест</th><th>Дата</th><th>Баллы</th><th>Уровень</th><th>Метка</th></tr></thead><tbody>'+trs+'</tbody></table></div>'
+    : '<div class="tw"><div class="empty">'+(all.length?'По выбранным фильтрам ничего нет.':'Результатов пока нет. Назначьте тест на вкладке «Назначить тест».')+'</div></div>';
+  return '<div class="sect">'
+   +(urgent?'<div class="alert crit"><strong>Срочно.</strong> Отмечен ответ на пункт 9 PHQ-9 в результатах: '+urgent+'. Нужна личная беседа как можно скорее.</div>':'')
+   +'<div class="stats"><div><b>'+all.length+'</b><span>результатов</span></div><div class="a"><b>'+attn+'</b><span>требуют внимания</span></div><div class="c"><b>'+urgent+'</b><span>срочно</span></div></div>'
+   +'<div class="filters"><select id="f-cls" aria-label="Класс" data-act="filter" data-k="cls">'+clsOpts+'</select><select id="f-test" aria-label="Тест" data-act="filter" data-k="test">'+tOpts+'</select>'
+   +'<label class="c"><input type="checkbox" id="f-attn" data-act="filter" data-k="attn"'+(F.attn?' checked':'')+'> Только с меткой</label><span class="sp"></span>'
+   +'<button class="btn ghost small" data-act="export">Скачать CSV</button></div>'
+   +table+'<p class="fine">Нажмите на строку, чтобы увидеть ответы. Скрининг не ставит диагноз: итог определяет специалист.</p></div>';
+}
+
+function detail(x){
+  var t=x.t;
+  var items=t.items.map(function(it,i){
+    var o=t.options.filter(function(o){return o.v===x.r.a[i];})[0];
+    var hot=t.id==='phq9'&&i===8&&x.r.a[i]>0;
+    return '<li class="'+(hot?'hot':'')+'"><span>'+esc(it.t)+(it.rev?' <span class="muted">(обратный пункт)</span>':'')+'</span><b>'+esc(o?o.t:'—')+'</b></li>';
+  }).join('');
+  return '<div class="dbox"><div class="dhead"><div><strong>'+esc(t.title)+(t.topic?' · '+esc(t.topic):'')+'</strong><div class="muted">'+esc(x.s.name)+', '+esc(x.s.cls)+' · '+fmt(x.r.date)+'</div><div style="margin-top:8px">Уровень: '+pill(x.lvl.tone,x.lvl.name)+'</div></div><div class="big">'+x.sum+'<small> из '+x.max+'</small></div></div>'
+   +(x.flag?'<div class="alert '+(x.flag.k==='urgent'?'crit':'warn')+'">'+esc(x.flag.note)+'</div>':'')
+   +'<ol class="ans">'+items+'</ol></div>';
+}
+
+function viewAssign(){
+  var tcards=allTests().map(function(t){
+    return '<button class="tcard'+(asg.testId===t.id?' on':'')+'" data-act="pick-test" data-id="'+esc(t.id)+'"><div class="t"><h3>'+esc(t.title)+(t.topic?' · '+esc(t.topic):'')+'</h3>'+(t.demo?pill('none','Пример'):'')+(t.custom?pill('none','Свой'):'')+'</div><p>'+esc(t.desc||'')+'</p><p>'+t.items.length+' вопросов · около '+t.minutes+' мин</p><p class="fine">'+esc(t.source||'')+'</p></button>';
+  }).join('');
+  var groups=classList().map(function(c){
+    var list=db.students.filter(function(s){return s.cls===c;});
+    var all=list.every(function(s){return asg.sel.indexOf(s.id)>=0;});
+    return '<div class="cls"><div class="cls-h"><strong>Класс '+esc(c)+'</strong><button class="link" data-act="toggle-class" data-cls="'+esc(c)+'">'+(all?'Снять всех':'Выбрать весь класс')+'</button></div><div class="chks">'
+      +list.map(function(s){return '<label class="chk"><input type="checkbox" data-act="toggle-stu" data-id="'+s.id+'"'+(asg.sel.indexOf(s.id)>=0?' checked':'')+'><span>'+esc(s.name)+'</span></label>';}).join('')+'</div></div>';
+  }).join('');
+  if(!groups)groups='<p class="muted">Сначала добавьте учеников на вкладке «Ученики».</p>';
+  var cur=db.assignments.slice().sort(function(a,b){return (a.done-b.done)||b.date.localeCompare(a.date);}).map(function(a){
+    var s=stu(a.studentId),t=tById(a.testId);if(!s||!t)return '';
+    return '<tr><td><strong>'+esc(s.name)+'</strong></td><td>'+esc(s.cls)+'</td><td>'+esc(t.title)+'</td><td>'+fmt(a.date)+'</td><td>'+(a.done?pill('ok','Пройден'):pill('none','Ожидает'))+'</td><td>'+(a.done?'':'<button class="link" data-act="del-asg" data-id="'+a.id+'">Отменить</button>')+'</td></tr>';
+  }).join('');
+  var curTable=cur?'<div class="tw"><table><thead><tr><th>Ученик</th><th>Класс</th><th>Тест</th><th>Назначен</th><th>Статус</th><th></th></tr></thead><tbody>'+cur+'</tbody></table></div>':'<div class="tw"><div class="empty">Назначений пока нет.</div></div>';
+
+  var mine=db.customTests.map(function(t){
+    var c=confirmDelTest===t.id;
+    return '<div><span><strong>'+esc(t.title)+'</strong> <span class="muted">· '+t.items.length+' вопр.</span></span><button class="btn small '+(c?'danger':'ghost')+'" data-act="del-test" data-id="'+esc(t.id)+'">'+(c?'Точно удалить тест и его результаты?':'Удалить')+'</button></div>';
+  }).join('');
+  var builder='<h2>Добавить свой тест</h2><div class="card"><p class="fine" style="margin-bottom:12px">Вносите только методики, на которые у школы есть права или разрешение авторов. Баллы, уровни и метки считаются автоматически.</p>'
+    +'<div class="row2"><div class="field"><label for="b-title">Название</label><input class="inp" id="b-title" autocomplete="off"></div><div class="field"><label for="b-topic">Тема</label><input class="inp" id="b-topic" autocomplete="off"></div><div class="field" style="flex:0 1 110px"><label for="b-min">Минут</label><input class="inp" id="b-min" inputmode="numeric" value="5"></div></div>'
+    +'<div class="field" style="margin-top:14px"><label for="b-intro">Инструкция для ученика</label><input class="inp" id="b-intro" autocomplete="off" placeholder="Выбери подходящий ответ"></div>'
+    +'<div class="field"><label for="b-src">Источник и разрешение</label><input class="inp" id="b-src" autocomplete="off" placeholder="Автор, год, кто разрешил использование"></div>'
+    +'<div class="row2"><div class="field"><label for="b-opts">Варианты ответа (по одному в строке)</label><textarea class="inp" id="b-opts" style="min-height:120px" placeholder="Нет&#10;Иногда&#10;Часто"></textarea><div class="hint2">Баллы идут по порядку, начиная с числа справа.</div></div>'
+    +'<div class="field" style="flex:0 1 110px"><label for="b-start">Первый балл</label><input class="inp" id="b-start" inputmode="numeric" value="0"></div></div>'
+    +'<div class="field" style="margin-top:14px"><label for="b-items">Вопросы (по одному в строке)</label><textarea class="inp" id="b-items" style="min-height:200px"></textarea><div class="hint2">Обратный пункт начните с восклицательного знака: !Мне трудно сосредоточиться</div></div>'
+    +'<div class="field"><label for="b-levels">Уровни (по одному в строке: максимум баллов | название | цвет)</label><textarea class="inp" id="b-levels" style="min-height:110px" placeholder="4 | Низкий | ok&#10;9 | Средний | warn&#10;15 | Высокий | crit"></textarea><div class="hint2">Цвет: ok (зелёный), warn (жёлтый), crit (красный), none (серый).</div></div>'
+    +'<div class="row2"><div class="field"><label for="b-amin">Метка «внимание», если баллов не меньше</label><input class="inp" id="b-amin" inputmode="numeric"></div><div class="field"><label for="b-amax">…или не больше</label><input class="inp" id="b-amax" inputmode="numeric"></div><div class="field"><label for="b-anote">Подпись метки</label><input class="inp" id="b-anote" autocomplete="off"></div></div>'
+    +'<div style="margin-top:14px"><button class="btn" data-act="build-test">Добавить тест</button></div></div>';
+  var importBox='<h2>Или вставьте JSON</h2><div class="card"><p class="fine" style="margin-bottom:12px">Вставьте тест в формате JSON. Баллы, уровни и метки считаются автоматически. Добавляйте только те методики, на которые у школы есть права. Нажмите «Вставить пример», чтобы увидеть формат.</p>'
+    +'<div class="field"><label for="t-json">Тест (JSON)</label><textarea class="inp" id="t-json" spellcheck="false"></textarea></div>'
+    +'<div class="row2"><button class="btn" data-act="add-test">Добавить тест</button><button class="btn ghost" data-act="fill-example">Вставить пример</button></div>'
+    +(mine?'<div class="mytests" style="margin-top:18px"><strong>Добавленные вами тесты</strong>'+mine+'</div>':'')+'</div>';
+
+  return '<div class="sect"><h2>1. Выберите тест</h2><div class="tgrid">'+tcards+'</div>'
+   +'<h2>2. Выберите учеников</h2><div class="card">'+groups+'</div>'
+   +'<div><button class="btn" data-act="assign"'+(asg.sel.length?'':' disabled')+'>Назначить'+(asg.sel.length?' ('+asg.sel.length+')':'')+'</button></div>'
+   +'<h2>Назначенные тесты</h2>'+curTable+builder+importBox+'</div>';
+}
+
+function viewStudents(){
+  var rows=db.students.slice().sort(function(a,b){return a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name);}).map(function(s){
+    var c=confirmDel===s.id;
+    var pend=db.assignments.filter(function(a){return a.studentId===s.id&&!a.done&&tById(a.testId);}).map(function(a){return tById(a.testId).title;});
+    return '<tr><td><strong>'+esc(s.name)+'</strong></td><td>'+esc(s.cls)+'</td><td class="code">'+esc(s.code)+'</td><td>'+(pend.length?esc(pend.join(', ')):'<span class="muted">—</span>')+'</td><td><button class="btn small '+(c?'danger':'ghost')+'" data-act="del-stu" data-id="'+s.id+'">'+(c?'Точно удалить?':'Удалить')+'</button></td></tr>';
+  }).join('');
+  var table=rows?'<div class="tw"><table style="min-width:620px"><thead><tr><th>Ученик</th><th>Класс</th><th>Код входа</th><th>Ждёт тест</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="tw"><div class="empty">Учеников пока нет.</div></div>';
+  var tOpts='<option value="">Без теста</option>'+allTests().map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>';}).join('');
+  return '<div class="sect"><h2>Добавить ученика</h2><form data-form="add-student" class="card"><div class="row2"><div class="field"><label for="ns-name">Фамилия и имя</label><input class="inp" id="ns-name" autocomplete="off" placeholder="Иванов Иван"></div>'
+   +'<div class="field" style="flex:0 1 110px"><label for="ns-cls">Класс</label><input class="inp" id="ns-cls" autocomplete="off" placeholder="8А"></div>'
+   +'<div class="field" style="flex:0 1 170px"><label for="ns-code">Код входа</label><input class="inp code" id="ns-code" autocomplete="off" autocapitalize="off" placeholder="6–12 символов"></div>'
+   +'<button class="btn ghost" type="button" data-act="gen-code">Придумать код</button></div>'
+   +'<div class="row2" style="margin-top:14px"><div class="field"><label for="ns-test">Тест, который сразу откроется ученику</label><select class="inp" id="ns-test">'+tOpts+'</select></div><button class="btn" type="submit">Добавить</button></div>'
+   +'<p class="fine" style="margin-top:10px">Ученик вводит только код и сразу попадает на свой тест. Код можно оставить пустым, тогда он создастся сам. Выдавайте код лично.</p></form>'
+   +'<h2>Ученики и коды</h2>'+table
+   +'</div>';
+}
+
+/* ---------- Отрисовка ---------- */
+function render(){
+  var h;
+  if(!session)h=viewLogin();
+  else if(session.role==='student'){
+    var s=stu(session.id);
+    if(!s){session=null;return render();}
+    h=header('<span>'+esc(s.name)+' · '+esc(s.cls)+'</span><button class="btn ghost small" data-act="logout">Выйти</button>')+(done?viewDone():taking?viewTaking():viewStudentHome());
+  }else{
+    h=header('<span>Учитель / психолог</span><button class="btn ghost small" data-act="logout">Выйти</button>')+viewTeacher();
+  }
+  app.innerHTML=h;
+}
+
+/* ---------- Действия ---------- */
+function csvCell(v){v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+function exportCsv(){
+  var rows=[['Ученик','Класс','Тест','Дата','Баллы','Максимум','Уровень','Метка','Ответы']];
+  db.results.forEach(function(r){
+    var s=stu(r.studentId);if(!s||!tById(r.testId))return;var c=calc(r);
+    rows.push([s.name,s.cls,c.t.title,fmt(r.date),c.sum,c.max,c.lvl.name,c.flag?(c.flag.k==='urgent'?'Срочно':'Внимание'):'',r.a.join(' ')]);
+  });
+  var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(';');}).join('\r\n');
+  try{
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download='rezultaty-testov.csv';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast('Файл скачан');
+  }catch(e){toast('Не удалось скачать файл');}
+}
+
+function parseTest(txt){
+  var o;
+  try{o=JSON.parse(txt);}catch(e){return {err:'Это не похоже на JSON. Проверьте запятые и кавычки.'};}
+  if(!o||typeof o!=='object'||Array.isArray(o))return {err:'Нужен один объект теста в фигурных скобках.'};
+  if(!o.title||typeof o.title!=='string')return {err:'Нужно поле title (название).'};
+  if(!Array.isArray(o.options)||o.options.length<2||o.options.some(function(x){return typeof x.v!=='number'||!x.t;}))return {err:'options: минимум 2 варианта вида {"v":0,"t":"Нет"}.'};
+  if(!Array.isArray(o.items)||!o.items.length||o.items.some(function(x){return !x||!x.t;}))return {err:'items: список вопросов вида {"t":"Текст"}.'};
+  if(!Array.isArray(o.levels)||!o.levels.length||o.levels.some(function(x){return typeof x.max!=='number'||!x.name;}))return {err:'levels: уровни вида {"max":4,"name":"Низкий","tone":"ok"}.'};
+  var tones=['ok','warn','crit','none'];
+  var id='c_'+String(o.id||uid()).replace(/[^A-Za-z0-9_\-]/g,'').slice(0,30);
+  while(tById(id))id=id+'x';
+  var levels=o.levels.map(function(l){return {max:l.max,name:String(l.name),tone:tones.indexOf(l.tone)>=0?l.tone:'none'};}).sort(function(a,b){return a.max-b.max;});
+  var opts=o.options.map(function(x){return {v:x.v,t:String(x.t)};}).sort(function(a,b){return a.v-b.v;});
+  return {t:{
+    id:id,custom:true,title:String(o.title),topic:String(o.topic||''),
+    minutes:Number(o.minutes)||Math.max(1,Math.ceil(o.items.length*0.4)),
+    desc:String(o.desc||''),source:String(o.source||'Добавлено психологом.'),
+    intro:String(o.intro||'Выбери подходящий ответ.'),options:opts,
+    items:o.items.map(function(x){return {t:String(x.t),rev:!!x.rev};}),
+    levels:levels,
+    attnMin:typeof o.attnMin==='number'?o.attnMin:undefined,
+    attnMax:typeof o.attnMax==='number'?o.attnMax:undefined,
+    attnNote:o.attnNote?String(o.attnNote):undefined
+  }};
+}
+
+function act(name,el){
+  var d=el.dataset;
+  switch(name){
+    case 'logout':session=null;secret=null;taking=null;done=null;loginErr='';lastSig='';db={students:[],assignments:[],results:[],customTests:[]};try{sessionStorage.removeItem('sec');}catch(e){}break;
+    case 'start':taking={aid:d.id,idx:0,a:[]};break;
+    case 'answer':
+      var a=db.assignments.filter(function(x){return x.id===taking.aid;})[0];var t=tById(a.testId);
+      taking.a[taking.idx]=Number(d.v);
+      if(taking.idx<t.items.length-1)taking.idx++;
+      break;
+    case 'prev':if(taking.idx>0)taking.idx--;break;
+    case 'finish':
+      var as=db.assignments.filter(function(x){return x.id===taking.aid;})[0];var tt=tById(as.testId);
+      var ok=tt.items.every(function(_,k){return taking.a[k]!==undefined;});
+      if(!ok)return;
+      var arr=taking.a.slice(0,tt.items.length),urg=!!(tt.id==='phq9'&&arr[8]>0);
+      rpc('s_submit',{p_code:secret.code,p_aid:as.id,p_a:arr}).then(function(){
+        done={urgent:urg};taking=null;return pull().catch(function(){});
+      }).then(function(){render();},function(e){toast(errMsg(e));});
+      return;
+    case 'home':done=null;break;
+    case 'tab':tab=d.v;confirmDel=null;confirmReset=false;confirmDelTest=null;break;
+    case 'toggle-res':openRes=openRes===d.id?null:d.id;break;
+    case 'filter':F[d.k]=el.type==='checkbox'?el.checked:el.value;openRes=null;break;
+    case 'export':exportCsv();return;
+    case 'pick-test':asg.testId=d.id;break;
+    case 'toggle-stu':
+      var i=asg.sel.indexOf(d.id);
+      if(el.checked&&i<0)asg.sel.push(d.id);
+      if(!el.checked&&i>=0)asg.sel.splice(i,1);
+      break;
+    case 'toggle-class':
+      var ids=db.students.filter(function(s){return s.cls===d.cls;}).map(function(s){return s.id;});
+      var allSel=ids.every(function(x){return asg.sel.indexOf(x)>=0;});
+      asg.sel=asg.sel.filter(function(x){return ids.indexOf(x)<0;});
+      if(!allSel)asg.sel=asg.sel.concat(ids);
+      break;
+    case 'assign':
+      var selIds=asg.sel.slice();
+      rpc('t_assign',{p:secret.p,p_students:selIds,p_test:asg.testId}).then(function(n){
+        asg.sel=[];toast(n?('Назначено: '+n):'Этот тест уже назначен выбранным ученикам');return pull();
+      }).then(function(){render();},function(e){toast(errMsg(e));});
+      return;
+    case 'del-asg':srv(rpc('t_del_asg',{p:secret.p,p_id:d.id}));return;
+    case 'gen-code':document.getElementById('ns-code').value=newCode();return;
+    case 'fill-example':document.getElementById('t-json').value=JSON.stringify(SAMPLE_TEST,null,2);return;
+    case 'build-test':
+      var g=function(k){return document.getElementById(k).value.trim();};
+      var lines=function(k){return document.getElementById(k).value.split('\n').map(function(l){return l.trim();}).filter(Boolean);};
+      var st0=Number(g('b-start'));if(isNaN(st0))st0=0;
+      var num=function(k){var v=g(k);return v===''?undefined:Number(v);};
+      var obj={title:g('b-title'),topic:g('b-topic'),minutes:Number(g('b-min'))||undefined,intro:g('b-intro'),source:g('b-src'),
+        options:lines('b-opts').map(function(l,i){return {v:st0+i,t:l};}),
+        items:lines('b-items').map(function(l){var r=l.charAt(0)==='!';return {t:r?l.slice(1).trim():l,rev:r};}),
+        levels:lines('b-levels').map(function(l){var p=l.split('|');return {max:Number(p[0]),name:(p[1]||'').trim(),tone:(p[2]||'none').trim()};}),
+        attnMin:num('b-amin'),attnMax:num('b-amax'),attnNote:g('b-anote')};
+      var bp=parseTest(JSON.stringify(obj));
+      if(bp.err){toast(bp.err);return;}
+      srv(rpc('t_add_test',{p:secret.p,p_def:bp.t}),'Тест добавлен: '+bp.t.title);
+      return;
+    case 'add-test':
+      var p=parseTest(document.getElementById('t-json').value.trim());
+      if(p.err){toast(p.err);return;}
+      srv(rpc('t_add_test',{p:secret.p,p_def:p.t}),'Тест добавлен: '+p.t.title);
+      return;
+    case 'del-test':
+      if(confirmDelTest===d.id){
+        var did=d.id;confirmDelTest=null;
+        if(asg.testId===did)asg.testId='phq9';
+        if(F.test===did)F.test='';
+        srv(rpc('t_del_test',{p:secret.p,p_id:did}),'Тест удалён');return;
+      }else confirmDelTest=d.id;
+      break;
+    case 'del-stu':
+      if(confirmDel===d.id){
+        var sid=d.id;confirmDel=null;
+        asg.sel=asg.sel.filter(function(x){return x!==sid;});
+        srv(rpc('t_del_student',{p:secret.p,p_id:sid}),'Ученик удалён');return;
+      }else confirmDel=d.id;
+      break;
+  }
+  render();
+}
+
+function startSession(){
+  try{sessionStorage.setItem('sec',JSON.stringify(secret));}catch(e){}
+}
+function doLogin(){
+  var v=document.getElementById('lg').value.trim();
+  if(!v){loginErr='Введи код.';render();return;}
+  var btn=app.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+  rpc('s_login',{p_code:v}).then(function(d){
+    secret={role:'student',code:v};applyStudent(d);lastSig=JSON.stringify(db);
+    session={role:'student',id:d.student.id};loginErr='';done=null;taking=null;
+    var pend=db.assignments.filter(function(a){return !a.done&&tById(a.testId);}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    if(pend.length)taking={aid:pend[0].id,idx:0,a:[]};
+    startSession();render();
+  },function(e){
+    if(e.message!=='no_code'){loginErr=errMsg(e);render();return;}
+    rpc('t_state',{p:v}).then(function(d){
+      secret={role:'teacher',p:v};applyTeacher(d);lastSig=JSON.stringify(db);
+      session={role:'teacher'};loginErr='';tab='results';startSession();render();
+    },function(e2){loginErr=e2.message==='bad_password'?'Неверный код или пароль.':errMsg(e2);render();});
+  });
+}
+function doAddStudent(){
+  var nm=document.getElementById('ns-name').value.trim(),cl=document.getElementById('ns-cls').value.trim().toUpperCase();
+  var code=document.getElementById('ns-code').value.trim(),tid=document.getElementById('ns-test').value;
+  if(!nm||!cl){toast('Укажите фамилию, имя и класс');return;}
+  if(!code)code=newCode();
+  if(!/^[A-Za-z0-9]{6,12}$/.test(code)){toast('Код: 6–12 символов, латинские буквы и цифры');return;}
+  rpc('t_add_student',{p:secret.p,p_name:nm,p_cls:cl,p_code:code}).then(function(r){
+    var more=(tid&&tById(tid))?rpc('t_assign',{p:secret.p,p_students:[r.id],p_test:tid}):Promise.resolve();
+    return more.then(function(){return pull();}).then(function(){toast('Ученик добавлен. Код: '+code);render();});
+  }).catch(function(e){toast(errMsg(e));});
+}
+function formAct(name){
+  if(name==='login')doLogin();
+  else if(name==='add-student')doAddStudent();
+}
+
+app.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el||el.tagName==='INPUT'||el.tagName==='SELECT')return;
+  act(el.dataset.act,el);
+});
+app.addEventListener('change',function(e){
+  var el=e.target.closest('[data-act]');
+  if(el&&(el.tagName==='INPUT'||el.tagName==='SELECT'))act(el.dataset.act,el);
+});
+app.addEventListener('submit',function(e){e.preventDefault();formAct(e.target.dataset.form);});
+
+app.addEventListener('focusout',function(){
+  if(!pending)return;
+  setTimeout(function(){if(pending&&!typing()){pending=false;softRender();}},150);
+});
+var sec=null;try{sec=JSON.parse(sessionStorage.getItem('sec')||'null');}catch(e){}
+if(sec&&sec.role){
+  secret=sec;
+  pull().then(function(){
+    session=secret.role==='teacher'?{role:'teacher'}:{role:'student',id:db.students[0].id};render();
+  },function(){secret=null;try{sessionStorage.removeItem('sec');}catch(e){}render();});
+}else render();
+})();
+</script>
+</body>
+</html>
